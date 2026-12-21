@@ -4,6 +4,7 @@
 # from flake.nix via specialArgs.
 {
   config,
+  options,
   pkgs,
   lib,
   inputs,
@@ -87,6 +88,10 @@ in
       mac = vmSpec.mac;
     }
   ];
+
+  # mkfs.erofs defaults its block size to the build host's page size; a 16K-page host (Asahi)
+  # would build an image the guest's 4K-page kernel cannot mount.
+  microvm.storeDiskErofsFlags = options.microvm.storeDiskErofsFlags.default ++ [ "-b4096" ];
 
   # ── Virtiofs shares: extra per-VM shares, plus the read-only host store (host mode).
   #    The /nix/store share makes microvm.storeOnDisk=false (host store instead of an EROFS image).
